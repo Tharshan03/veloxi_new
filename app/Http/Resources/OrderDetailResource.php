@@ -58,6 +58,7 @@ class OrderDetailResource extends JsonResource
             'payment_id'                     => (int)($this->payment_id ?? null),
             'payment_type'                   => optional($this->payment)->payment_type,
             'payment_status'                 => optional($this->payment)->payment_status,
+            'delivery_man_commission'        => optional($this->payment)->delivery_man_commission,
             'payment_collect_from'           => $this->payment_collect_from,
             'delivery_man_id'                => $this->delivery_man_id,
             'delivery_man_name'              => optional($this->delivery_man)->name,

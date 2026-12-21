@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        \App\Services\AutoAssignV2Bindings::register($this->app);
         /*Event::listen(MigrationsStarted::class, function (){
             DB::statement('SET SESSION sql_require_primary_key=0');
         });

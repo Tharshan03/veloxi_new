@@ -35,8 +35,8 @@ class UserController extends Controller
     
     public function getKeyAndIV()
     {
-        $keyUtf8 = "11a1215l0119a1111111";
-        $ivUtf8 = "23a1dfr5lyhd9a1411111";
+        $keyUtf8 = env("SECRET_KEY");
+        $ivUtf8 = env("VIKEY");
  
         if (empty($keyUtf8) || empty($ivUtf8)) {
             return;

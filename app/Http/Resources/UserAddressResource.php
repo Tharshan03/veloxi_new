@@ -27,6 +27,7 @@ class UserAddressResource extends JsonResource
             'latitude'          => $this->latitude,
             'longitude'         => $this->longitude,
             'contact_number'    => $this->contact_number,
+            'contact_name'      => $this->contact_name,
             'created_at'        => $this->created_at,
             'updated_at'        => $this->updated_at,
         ];

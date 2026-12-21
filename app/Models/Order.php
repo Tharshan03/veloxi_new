@@ -92,6 +92,23 @@ class Order extends Model implements HasMedia
         'vehicle_id' => 'integer',
         // 'pickup_point' => 'array',
         // 'delivery_point' => 'array',
+        'assignment_proposed_at' => 'datetime',
+        'search_started_at' => 'datetime',
+        'search_radius_current' => 'double',
+        'search_retry_count' => 'integer',
+        'search_last_attempt_at' => 'datetime',
+        'search_window_started_at' => 'datetime',
+    ];
+
+    // Auto-Assign V2 internal state (Phase 1): not exposed, not mass-assignable
+    protected $hidden = [
+        'assignment_proposed_at',
+        'search_started_at',
+        'search_radius_current',
+        'search_retry_count',
+        'search_status',
+        'search_last_attempt_at',
+        'search_window_started_at',
     ];
     public function client()
     {

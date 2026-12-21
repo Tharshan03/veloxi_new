@@ -45,6 +45,8 @@ class User extends Authenticatable implements HasMedia
     protected $hidden = [
         'password',
         'remember_token',
+        'is_available',
+        'last_assigned_at',
     ];
 
     /**
@@ -60,6 +62,8 @@ class User extends Authenticatable implements HasMedia
         'otp_verify_at' => 'datetime',
         'document_verified_at' => 'datetime',
         'last_location_update_at'   => 'datetime',
+        'is_available' => 'boolean',
+        'last_assigned_at' => 'datetime',
     ];
 
     /**
@@ -198,7 +202,8 @@ class User extends Authenticatable implements HasMedia
             'order_id',
             'id',
             'id'
-        )->where('payment_status','paid');
+        )->where('payment_status','paid')
+         ->where('orders.status', 'completed');
     }
 
     public function userWalletHistory(){

@@ -53,6 +53,28 @@ class AppSetting extends Model implements HasMedia
         'otp_verify_on_pickup_delivery' => 'integer',
         'distance' => 'double',
         'is_vehicle_in_order' => 'integer',
+        'max_active_orders' => 'integer',
+        'gps_max_age_minutes' => 'integer',
+        'initial_search_radius_km' => 'double',
+        'search_radius_step_km' => 'double',
+        'max_search_radius_km' => 'double',
+        'auto_assign_retry_interval_seconds' => 'integer',
+        'max_initial_search_duration_minutes' => 'integer',
+        'assignment_response_timeout_seconds' => 'integer',
+        'close_driver_tolerance_meters' => 'integer',
+    ];
+
+    // Auto-Assign V2 settings (Phase 1): not exposed by the public appsetting API, not mass-assignable
+    protected $hidden = [
+        'max_active_orders',
+        'gps_max_age_minutes',
+        'initial_search_radius_km',
+        'search_radius_step_km',
+        'max_search_radius_km',
+        'auto_assign_retry_interval_seconds',
+        'max_initial_search_duration_minutes',
+        'assignment_response_timeout_seconds',
+        'close_driver_tolerance_meters',
     ];
     public function getNotificationSettingsAttribute($value)
     {

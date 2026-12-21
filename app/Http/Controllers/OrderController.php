@@ -27,6 +27,9 @@ use App\Traits\PaymentTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\AutoAssignV2AcceptanceHook;
+use App\Services\AutoAssignV2Runtime;
+use App\Services\AutoAssignV2WalletStart;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 use App\Imports\ImportOrderdata;
 use App\Mail\sendmail;
@@ -182,7 +185,9 @@ class OrderController extends Controller
             }
         }
         if ($request->is('api/*')) {
-            $data['status'] = ($data['payment_type'] == 'online') ? 'pending' : ($data['status'] ?? null);
+            $data['status'] = in_array($data['payment_type'] ?? null, ['online', 'wallet'])
+                ? 'pending'
+                : ($data['status'] ?? null);
         }
         $result = Order::updateOrCreate(['id' => $request->id], $data);
         $message = __('message.update_form', ['form' => __('message.order')]);
@@ -248,7 +253,9 @@ class OrderController extends Controller
             if ((int) $result->bid_type === 1) {
                 $this->nearByDeliveryman($result, $request->all());
             } else {
-                if ($app_setting && $app_setting->auto_assign == 1) {
+                // Auto-Assign V2 (flag ON): an API wallet order is assigned only after its wallet payment.
+                $heldForV2 = app(AutoAssignV2WalletStart::class)->holdsWalletOrderAtOrderSave($request, $result);
+                if (!$heldForV2 && $app_setting && $app_setting->auto_assign == 1) {
                     $this->autoAssignOrder($result, $request->all());
                 }
 
@@ -268,6 +275,12 @@ class OrderController extends Controller
     {
         $order_data = Order::find($request->id);
 
+        // Auto-Assign V2 order (search/proposal state set by the V2 engine): refusal handled by V2,
+        // never by the legacy autoAssignOrder(). Legacy orders continue unchanged below.
+        if ($order_data !== null && $request->is('api/*') && AutoAssignV2Runtime::isV2Order($order_data)) {
+            return $this->autoAssignV2Refusal($order_data, $request);
+        }
+
         $result = $this->autoAssignOrder($order_data, $request->all());
 
         $message = __('message.updated');
@@ -278,6 +291,26 @@ class OrderController extends Controller
             $response = [ 'order_id' => $result->id, 'message' => $message ];
             return json_custom_response($response);
         }
+    }
+
+    /**
+     * Auto-Assign V2 refusal: the authenticated Driver refuses (3J: exclusion + release), then the
+     * search retries immediately (3K). Same response shape as the legacy flow.
+     */
+    private function autoAssignV2Refusal(Order $order, Request $request)
+    {
+        $result = app(AutoAssignV2Runtime::class)->onDriverRefusal($order, $request->user());
+
+        if (AutoAssignV2Runtime::isWrongDriverRefusal($result)) {
+            return json_message_response(__('message.permission_denied_for_account'), 403);
+        }
+
+        $fresh = Order::find($order->id);
+        $message = ($fresh !== null && $fresh->delivery_man_id !== null)
+            ? __('message.updated')
+            : __('message.save_form', ['form' => __('message.order')]);
+
+        return json_custom_response(['order_id' => $order->id, 'message' => $message]);
     }
 
     /**
@@ -359,6 +392,14 @@ class OrderController extends Controller
     public function update(OrderRequest $request, $id)
     {
         $order = Order::findOrFail($id);
+
+        // Auto-Assign V2 acceptance (same V2 criterion as the 3L refusal): authoritative 3I transition
+        // for the authenticated Driver; no other request field applied. Legacy orders continue below.
+        if ($request->is('api/*') && $request->input('status') === 'active' && AutoAssignV2Runtime::isV2Order($order)) {
+            $response = app(AutoAssignV2AcceptanceHook::class)->accept($order, $request->user());
+
+            return json_custom_response($response['body'], $response['status']);
+        }
 
         try {
             DB::beginTransaction();

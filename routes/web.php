@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContractVersionController;
 use App\Http\Controllers\AdminLoginDeviceController;
 use App\Http\Controllers\AdminLoginHistoryController;
 use App\Http\Controllers\PaymentGatewayController;
@@ -208,6 +209,12 @@ Route::group(['middleware' => ['auth', 'verified', 'assign_user_role']], functio
     Route::delete('deliveryman-force-delete/{id?}', [DeliverymanController::class, 'action'])->name('deliveryman.force.delete');
 
     Route::resource('document', DocumentController::class);
+    // DEC-024 (2026-12-06) - versions de contrat / CGU.
+    Route::get('contract-version', [ContractVersionController::class, 'index'])->name('contract-version.index');
+    Route::post('contract-version', [ContractVersionController::class, 'store'])->name('contract-version.store');
+    Route::get('contract-version/{id}/activate', [ContractVersionController::class, 'activate'])->name('contract-version.activate');
+    Route::get('contract-version/{id}/archive', [ContractVersionController::class, 'archive'])->name('contract-version.archive');
+
     Route::get('document-restore/{id?}', [DocumentController::class, 'action'])->name('document.restore');
     Route::delete('document-force-delete/{id?}', [DocumentController::class, 'action'])->name('document.force.delete');
 

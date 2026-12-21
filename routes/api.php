@@ -22,9 +22,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 Route::post('save-external-order', [API\RestApiController::class, 'store']);
 Route::get('get-code', [API\RestApiController::class, 'getCount']);
-Route::post('new-register', [API\UserController::class, 'newregister']);
-Route::post('driver-register', [API\UserController::class, 'driverRegister']);
-Route::post('new-login', [API\UserController::class, 'newlogin']);
+Route::post('new-register', [API\UserController::class, 'newregister'])->middleware('throttle:auth');
+Route::post('driver-register', [API\UserController::class, 'driverRegister'])->middleware('throttle:auth');
+Route::post('new-login', [API\UserController::class, 'newlogin'])->middleware('throttle:auth');
 Route::post('new-forget-password', [API\UserController::class, 'newforgetPassword']);
 Route::post('new-socialLogin', [API\UserController::class, 'newsocialLogin']);
 Route::get('user-list', [API\UserController::class, 'userList']);
@@ -47,6 +47,11 @@ Route::group(['middleware' => ['auth:sanctum', 'assign_user_role']], function ()
     Route::post('update-profile', [API\UserController::class, 'updateProfile']);
     Route::post('change-password', [API\UserController::class, 'changePassword']);
     Route::post('update-user-status', [API\UserController::class, 'updateUserStatus']);
+
+    Route::get('driver-availability', [API\DriverAvailabilityController::class, 'show']);
+    Route::post('driver-availability', [API\DriverAvailabilityController::class, 'update']);
+    Route::post('driver-location', [API\DriverLocationController::class, 'update']);
+    Route::get('driver-proposal/{order}', [API\DriverProposalController::class, 'show'])->whereNumber('order');
 
     Route::post('delete-user-account', [API\UserController::class, 'deleteUserAccount']);
 
@@ -165,6 +170,11 @@ Route::group(['middleware' => ['auth:sanctum', 'assign_user_role']], function ()
 
     Route::post('verify-otp-for-email', [API\UserController::class, 'verifyOTPForEmail']);
     Route::post('resend-otp-for-email', [API\UserController::class, 'resendOTPForEmail']);
+
+    // DEC-024 (2026-12-06) - acceptation du contrat confirmee par OTP.
+    Route::get('contract-current', [API\ContractController::class, 'current']);
+    Route::post('contract-otp-request', [API\ContractController::class, 'requestOtp']);
+    Route::post('contract-accept', [API\ContractController::class, 'accept']);
 
     // pages
     Route::get('pages-list', [API\PagesController::class, 'getList']);

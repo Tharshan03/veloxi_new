@@ -57,6 +57,8 @@ class CommonNotification extends Notification
             $type = $this->data['type'];
         }
 
+        $deliveryManCommission = $this->data['delivery_man_commission'] ?? null;
+
         if( $type == 'push_notification' && $this->data['image'] != null ) {
 
             return OneSignalMessage::create()
@@ -64,6 +66,7 @@ class CommonNotification extends Notification
                 ->setBody($msg)
                 ->setData('id',$this->data['id'])
                 ->setData('type',$type)
+                ->setData('delivery_man_commission', $deliveryManCommission)
                 ->setIosAttachment($this->data['image'])
                 ->setAndroidBigPicture($this->data['image']);
         } else {
@@ -71,7 +74,8 @@ class CommonNotification extends Notification
             ->setSubject($this->subject)
             ->setBody($msg)
             ->setData('id',$this->data['id'])
-            ->setData('type',$type);
+            ->setData('type',$type)
+            ->setData('delivery_man_commission', $deliveryManCommission);
         }
     }
 

@@ -9,7 +9,7 @@ class UserAddress extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'country_id', 'city_id', 'address','address_type', 'latitude', 'longitude', 'contact_number'];
+    protected $fillable = ['user_id', 'country_id', 'city_id', 'address','address_type', 'latitude', 'longitude', 'contact_number', 'contact_name'];
 
     protected $casts = [
         'user_id'       => 'integer',

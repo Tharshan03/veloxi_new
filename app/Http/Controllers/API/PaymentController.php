@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Payment;
 use App\Models\Order;
+use App\Traits\PaymentTrait;
+use App\Traits\OrderTrait;
 use App\Http\Resources\PaymentResource;
 use App\Models\Wallet;
 use App\Models\WalletHistory;
@@ -16,26 +18,17 @@ use App\Models\AppSetting;
 use App\Models\OrderHistory;
 use App\Models\PaymentGateway;
 use App\Models\PayTRPayment;
+use App\Services\AutoAssignV2WalletStart;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
+    use PaymentTrait, OrderTrait;
+
     public function paymentSave(Request $request)
     {
         $data = $request->all();
-       
-        if (isset($data['payment_status'], $data['is_online']) && $data['payment_status'] == 'paid' && $data['is_online'] == true) {
-            Order::where('id', $data['order_id'])->update(['status' => 'create']);
-            
-            if ($result = Order::find($data['order_id'])) {
-                saveOrderHistory(['history_type' => $result->status, 'order_id' => $result->id, 'order' => $result]);
-            }   
-            $app_setting = AppSetting::first();
-                    if ($app_setting && $app_setting->auto_assign == 1) {
-                        $this->autoAssignOrder($result);
-                    }         
-        }        
 
         $data['datetime'] = isset($request->datetime) ? date('Y-m-d H:i:s',strtotime($request->datetime)) : date('Y-m-d H:i:s');
 
@@ -59,6 +52,16 @@ class PaymentController extends Controller
                 $data['received_by'] = 'admin';
             }
             $result = Payment::updateOrCreate(['id' => $request->id],$data);
+
+            $commissionOrder = $result->order;
+            if ($commissionOrder) {
+                $commissionValues = $this->calculateDeliveryManCommission($result, $commissionOrder);
+                $result->admin_commission        = $commissionValues['admin_commission'];
+                $result->delivery_man_fee        = $commissionValues['delivery_man_fee'];
+                $result->delivery_man_commission = $commissionValues['delivery_man_commission'];
+                $result->save();
+            }
+
             if( $result->payment_status == 'paid') {
                 if( $result->payment_type == 'wallet') {
                     $wallet->decrement('total_amount', $result->total_amount );
@@ -110,10 +113,28 @@ class PaymentController extends Controller
             return json_custom_response($e);
         }
 
-        $order = Order::find($request->order_id);
+        $order = Order::find($result->order_id);
         $order->payment_id = $result->id;
-
         $order->save();
+
+        $isWalletPaid = $result->payment_type == 'wallet' && $result->payment_status == 'paid';
+        $isOnlinePaid = isset($data['is_online']) && $data['is_online'] == true && $result->payment_status == 'paid';
+
+        $walletStart = app(AutoAssignV2WalletStart::class);
+        if ($isWalletPaid && $order && $walletStart->handlesWalletPayment($order)) {
+            // Auto-Assign V2 (flag ON, wallet only): server-confirmed wallet payment starts the V2 search.
+            $walletStart->startAfterWalletPayment($order);
+        } elseif (($isWalletPaid || $isOnlinePaid) && $order) {
+            $order->status = 'create';
+            $order->save();
+
+            saveOrderHistory(['history_type' => $order->status, 'order_id' => $order->id, 'order' => $order]);
+
+            $app_setting = AppSetting::first();
+            if ($app_setting && $app_setting->auto_assign == 1) {
+                $this->autoAssignOrder($order);
+            }
+        }
 
         $status_code = 200;
         if($result->payment_status == 'paid')

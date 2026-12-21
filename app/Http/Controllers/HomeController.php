@@ -155,7 +155,9 @@ class HomeController extends Controller
             'total_order_today_cancelled' => Order::myOrder()->today()->where('status', 'cancelled')->count(),
             'total_collection_by_order' => Payment::sum('total_amount'),
             'total_admin_comission' => Payment::sum('admin_commission'),
-            'total_delivery_comission' => Payment::sum('delivery_man_commission'),
+            'total_delivery_comission' => Payment::whereHas('order', function ($query) {
+                $query->where('status', 'completed');
+            })->sum('delivery_man_commission'),
             'total_wallet_balance' => Wallet::sum('total_amount'),
             'monthly_payment_count' => Payment::whereMonth('created_at', date('m'))
                 ->whereYear('created_at', date('Y'))

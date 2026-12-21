@@ -1687,6 +1687,12 @@ function saveOrderHistory($data)
                 $user = User::whereId($data['order']->delivery_man_id)->first();
                 if ($data['history_type'] == 'courier_assigned') {
                     $notification_data['message'] = __('message.courier_assigned_history.delivery_man', ['id' => $order_id]);
+
+                    $deliveryManCommission = optional($data['order']->payment)->delivery_man_commission;
+                    if ($deliveryManCommission !== null) {
+                        $notification_data['message'] .= "\n\nVotre gain : " . getPriceFormat($deliveryManCommission);
+                        $notification_data['delivery_man_commission'] = $deliveryManCommission;
+                    }
                 }
 
                 if ($data['history_type'] == 'courier_transfer') {

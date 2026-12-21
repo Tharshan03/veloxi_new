@@ -281,6 +281,26 @@ trait PaymentTrait {
         // return true;
     }
 
+    public function calculateDeliveryManCommission($payment, $order)
+    {
+        $commission_type  = $order->city->commission_type ?? 0;
+        $admin_commission = $order->city->admin_commission ?? 0;
+        $order_amount     = $payment->total_amount;
+
+        if ($commission_type == 'percentage') {
+            $admin_commission = $admin_commission ? ($order_amount / 100) * $admin_commission : 0;
+        }
+
+        $delivery_man_fee = $order_amount - $admin_commission;
+        $delivery_man_tip = $payment->delivery_man_tip ?? 0;
+
+        return [
+            'admin_commission'        => $admin_commission,
+            'delivery_man_fee'        => $delivery_man_fee,
+            'delivery_man_commission' => $delivery_man_fee + $delivery_man_tip,
+        ];
+    }
+
     public function walletTransactionCompleted($order_id)
     {
         $order = Order::where('id', $order_id)->first();
@@ -292,15 +312,30 @@ trait PaymentTrait {
         $admin_id = User::admin()->id;
         $payment = Payment::where('order_id',$order_id)->first();
 
-        $commission_type = $order->city->commission_type ?? 0;
-        $admin_commission = $order->city->admin_commission ?? 0;
+        // Filet de sécurité pour les Payments créés AVANT le calcul à payment-save
+        // (F4.1C) : total_amount déjà connu mais les 3 colonnes commission n'ont
+        // jamais été calculées. Signature volontairement stricte (4 champs) pour
+        // ne jamais confondre avec un vrai gain à 0 : une commission réelle à 100%
+        // (ou fixe égale au total) rend admin_commission == total_amount, donc
+        // toujours != 0 dès que total_amount > 0 — ce cas ne peut donc jamais
+        // déclencher ce filet par erreur.
+        $isLegacyUncalculatedPayment =
+            $payment->total_amount > 0
+            && $payment->admin_commission == 0
+            && $payment->delivery_man_fee == 0
+            && $payment->delivery_man_commission == 0;
 
-        // tip not added in the order total_amount
-        $order_amount = $payment->total_amount;
-
-        if( $commission_type == 'percentage' ) {
-            $admin_commission = $admin_commission ? ( $order_amount / 100) * $admin_commission: 0;
+        if ($isLegacyUncalculatedPayment) {
+            $commissionValues = $this->calculateDeliveryManCommission($payment, $order);
+            $payment->admin_commission        = $commissionValues['admin_commission'];
+            $payment->delivery_man_fee        = $commissionValues['delivery_man_fee'];
+            $payment->delivery_man_commission = $commissionValues['delivery_man_commission'];
         }
+
+        // Valeur déjà calculée et figée à payment-save (calculateDeliveryManCommission),
+        // sauf filet de sécurité legacy ci-dessus. On ne recalcule jamais un Payment
+        // déjà figé.
+        $admin_commission = $payment->admin_commission ?? 0;
 
         if( $payment->payment_type == 'cash') {
             $payment->received_by = 'delivery_man';
@@ -310,11 +345,6 @@ trait PaymentTrait {
             $payment->received_by = 'admin';
         }
 
-        $payment->admin_commission = $admin_commission;
-
-        $delivery_man_fee = $order_amount - $admin_commission;
-        $payment->delivery_man_fee = $delivery_man_fee;
-        $payment->delivery_man_commission = $delivery_man_fee + $payment->delivery_man_tip;
         $payment->save();
 
         $currency = appSettingData('currency_code')->currency;

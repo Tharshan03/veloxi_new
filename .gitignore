@@ -17,3 +17,10 @@ bootstrap/cache/*.php
 .vscode
 *.zip
 storage/firebase/firebase.json
+
+# --- 2026-12-21 (KI-051) : ne jamais indexer ---
+.env*
+!.env.example
+/storage/app/public
+/storage/app/private
+create_admin.php
