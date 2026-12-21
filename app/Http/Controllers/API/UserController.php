@@ -35,8 +35,13 @@ class UserController extends Controller
     
     public function getKeyAndIV()
     {
-        $keyUtf8 = env("SECRET_KEY");
-        $ivUtf8 = env("VIKEY");
+        // KI-024 / DEC-035 : la cle et le vecteur sortent du code. Ils
+        // figuraient deja dans le .env sous SECRET_KEY et VIKEY, sans que
+        // personne ne les lise. Valeurs inchangees : seul l'emplacement
+        // change. Si elles manquent, getKeyAndIV renvoie null et newlogin
+        // repond proprement au lieu de se tromper silencieusement.
+        $keyUtf8 = env('SECRET_KEY');
+        $ivUtf8 = env('VIKEY');
  
         if (empty($keyUtf8) || empty($ivUtf8)) {
             return;

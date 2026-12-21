@@ -45,6 +45,7 @@ class User extends Authenticatable implements HasMedia
     protected $hidden = [
         'password',
         'remember_token',
+        // Auto-Assign V2 internal state (Phase 1): not exposed, not mass-assignable
         'is_available',
         'last_assigned_at',
     ];

@@ -18,9 +18,36 @@ bootstrap/cache/*.php
 *.zip
 storage/firebase/firebase.json
 
-# --- 2026-12-21 (KI-051) : ne jamais indexer ---
+# --- Ajouts du 2026-12-08 (avant le premier commit) ---
+
+# Fichiers d'environnement : .gitignore ne couvrait que « .env » et
+# « .env.backup ». .env.save et .env.localtest auraient donc ete commites
+# avec les identifiants de base, l'APP_KEY et les mots de passe de messagerie.
 .env*
 !.env.example
+
+# Documents envoyes par les clients et les livreurs (pieces d'identite,
+# Kbis, RIB, photos) : donnees personnelles, 82 fichiers. Jamais dans Git.
 /storage/app/public
 /storage/app/private
+
+# Copie complete du projet laissee a la racine (124 Mo), avec son propre
+# .env.save et un script create_admin.php.
+/veloxi_new
+
+# Artefact de frappe cree par une commande interrompue.
+ave();
+
+# --- 2026-12-21 (KI-051) : ne jamais indexer ---
+# Script de creation d'administrateur, avec identifiants en dur.
 create_admin.php
+# Artefacts d'une commande interrompue : leur NOM contient le mot de passe.
+sword *
+*sword updated*
+# Sauvegardes locales et fichiers systeme.
+.DS_Store
+*.avant-*
+*.bak-*
+*.BACKUP_PRE_V2
+/_deploy-*
+/.claude/

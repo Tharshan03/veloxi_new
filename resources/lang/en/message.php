@@ -1355,7 +1355,7 @@ return [
     'drop_template_or_browse' => 'Drop your template here or click to browse files',
     'support_id_missing' => 'Support ID is missing.',
     'order_rescheduled_by_delivery' => 'Your order #:id has been rescheduled by the delivery partner.',
-      // DEC-024 (2026-12-06) - contract acceptance with OTP
+      // DEC-024 (2026-12-06) — contract acceptance with OTP
     'contract_otp_subject' => 'Confirmation code for your contract',
     'contract_otp_intro' => 'Here is the code confirming your acceptance of the contract (version :version).',
     'contract_otp_ignore' => 'If you did not request this code, please ignore this message.',
@@ -1366,7 +1366,7 @@ return [
     'contract_already_accepted' => 'You have already accepted this contract version.',
     'contract_accepted' => 'Contract accepted.',
     'contract_request_otp_first' => 'Please request a confirmation code first.',
-    // DEC-024 - contract versions administration
+    // DEC-024 — contract versions administration
     'contract_versions' => 'Contract versions',
     'contract_version' => 'Contract version',
     'contract_need_text_or_pdf' => 'Provide either a text or a PDF file.',

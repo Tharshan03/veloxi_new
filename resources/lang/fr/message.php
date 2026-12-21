@@ -1340,7 +1340,7 @@
   'please_enter_charges_type' => 'Please enter charges type',
   'drop_template_or_browse' => 'Drop your template here or click to browse files',
   'support_id_missing' => 'Support ID is missing.',
-  // DEC-024 (2026-12-06) - acceptation du contrat par OTP
+  // DEC-024 (2026-12-06) — acceptation du contrat par OTP
   'contract_otp_subject' => "Code de confirmation de votre contrat",
   'contract_otp_intro' => "Voici le code qui confirme votre acceptation du contrat (version :version).",
   'contract_otp_ignore' => "Si vous n'avez pas demande ce code, ignorez ce message.",
@@ -1351,7 +1351,7 @@
   'contract_already_accepted' => "Vous avez deja accepte cette version du contrat.",
   'contract_accepted' => "Contrat accepte.",
   'contract_request_otp_first' => "Demandez d'abord un code de confirmation.",
-  // DEC-024 - administration des versions de contrat
+  // DEC-024 — administration des versions de contrat
   'contract_versions' => "Versions de contrat",
   'contract_version' => "Version de contrat",
   'contract_need_text_or_pdf' => "Fournissez un texte ou un fichier PDF.",

@@ -60,6 +60,9 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
 
+        // KI-045 / DEC-035 : les points d'entree d'authentification sont
+        // limites plus severement que le reste de l'API, ou 60 tentatives
+        // par minute laissaient trop de marge aux essais repetes.
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
         });
